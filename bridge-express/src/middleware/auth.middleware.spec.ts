@@ -355,6 +355,16 @@ describe('auth middleware', () => {
       expect(jwksService.verifyToken).not.toHaveBeenCalled();
     });
 
+    it('introspects a Bridge 2027 key (bk.<app>.<id>.<secret>) like an API token (TBP-918)', async () => {
+      jwksService.verifyApiToken.mockResolvedValue(mockApiTokenClaims);
+
+      const { req, res, next } = makeReqRes({ headers: { 'x-api-key': 'bk.test-app-id.key1.secret' } });
+      await protect()(req, res, next);
+
+      expect(next).toHaveBeenCalled();
+      expect(jwksService.verifyApiToken).toHaveBeenCalledWith('bk.test-app-id.key1.secret', 'test-app-id');
+    });
+
     it('returns 401 invalid_token when API token introspection reports APP_MISMATCH', async () => {
       jwksService.verifyApiToken.mockRejectedValue(
         new TokenVerificationError('Different app', 'APP_MISMATCH'),

@@ -147,7 +147,7 @@ async function runGuard(
       // a. Pre-processed upstream — trust it, skip re-verification
       apiTokenClaims = req.bridgeApiToken;
       configService.log('API token pre-processed upstream', { appId: apiTokenClaims.appId });
-    } else if (isJwtShaped(apiKey)) {
+    } else if (isJwtShaped(apiKey) || isBridgeKey(apiKey)) {
       // b. Standalone verification via introspection
       try {
         apiTokenClaims = await jwksService.verifyApiToken(apiKey, configService.appId);
@@ -439,6 +439,14 @@ function isJwtShaped(token: string): boolean {
   if (!token) return false;
   const parts = token.split('.');
   return parts.length === 3 && parts.every((p) => p.length > 0);
+}
+
+/**
+ * TBP-918 — a Bridge 2027 key: `bk.<app>.<id>.<secret>`. Checked by introspection
+ * at its app's own endpoint, like a today's API token.
+ */
+function isBridgeKey(token: string): boolean {
+  return /^bk\.[A-Za-z0-9][A-Za-z0-9_-]{0,63}\.[^.]+\.[^.]+$/.test(token ?? '');
 }
 
 /**
