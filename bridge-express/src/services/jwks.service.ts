@@ -44,6 +44,9 @@ export class JwksService {
         introspectionUrl: this.configService.introspectionUrl,
         introspectionCacheTtlMs: this.configService.introspectionCacheTtlMs,
         issuer: this.configService.authBaseUrl,
+        // TBP-918: Bridge 2027's tokens name the app's own issuer, read from
+        // `<apiBaseUrl>/identity-access/apps/<app>/.well-known/openid-configuration`.
+        apiBaseUrl: this.configService.apiBaseUrl,
         audience: this.configService.appId,
         log: (message, ...args) => this.configService.log(message, ...args),
       });

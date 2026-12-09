@@ -1,5 +1,11 @@
 # Changelog — @nebulr-group/bridge-express
 
+## 0.6.1 — Unreleased
+
+### Changed — signed-in people from Bridge 2027 are accepted (TBP-918)
+
+- Needs `@nebulr-group/bridge-auth-core` 0.8.1. Tokens from Bridge 2027 are checked against the app's own issuer and keys, read from `<apiBaseUrl>/identity-access/apps/<appId>/.well-known/openid-configuration`; issuer, audience, key, algorithm and app are still checked on every token. Today's tokens are checked exactly as before, so this version works before and after the switch-over. Bridge 2027 keys (`bk.…`) are checked at the app's own introspection endpoint. No setting changes.
+
 ## Unreleased (0.7.0)
 
 ### Added — plan limits as middleware (TBP-745)

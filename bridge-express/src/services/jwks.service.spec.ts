@@ -40,6 +40,7 @@ const mockConfigService = {
   introspectionUrl: 'https://api.example.com/account/api-token/introspect',
   introspectionCacheTtlMs: 0,
   authBaseUrl: 'https://api.example.com/auth',
+  apiBaseUrl: 'https://api.example.com',
   appId: 'test-app',
   log: jest.fn(),
 } as unknown as BridgeConfigService;
@@ -72,6 +73,8 @@ describe('JwksService (Express wrapper over auth-core/backend)', () => {
         introspectionCacheTtlMs: 0,
         issuer: 'https://api.example.com/auth',
         audience: 'test-app',
+        // TBP-918: where Bridge 2027's discovery document is.
+        apiBaseUrl: 'https://api.example.com',
       });
       expect(typeof config.log).toBe('function');
     });
