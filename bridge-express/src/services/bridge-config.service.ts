@@ -1,4 +1,4 @@
-import { BridgeConfig, BRIDGE_DEFAULTS, RouteRule } from '../types/config';
+import { BridgeConfig, BRIDGE_DEFAULTS, bridgeApiRoot, legacyApiBase, RouteRule } from '../types/config';
 
 /**
  * Service for accessing Bridge configuration
@@ -20,7 +20,8 @@ export class BridgeConfigService {
     assertRouteRules(config.guard?.rules);
     this.config = {
       appId: config.appId!,
-      apiBaseUrl: config.apiBaseUrl || BRIDGE_DEFAULTS.apiBaseUrl,
+      // The old API, under /legacy (TBP-1279), also when the app names the API's root.
+      apiBaseUrl: legacyApiBase(config.apiBaseUrl || BRIDGE_DEFAULTS.apiBaseUrl),
       debug: config.debug ?? BRIDGE_DEFAULTS.debug,
       guard: config.guard,
       introspectionUrl: config.introspectionUrl,
@@ -39,9 +40,12 @@ export class BridgeConfigService {
     return this.config.apiBaseUrl;
   }
 
-  /** Derived: ${apiBaseUrl}/auth — used for JWT issuer validation */
+  /**
+   * Derived: the API's root + /auth — used for JWT issuer validation. Today's tokens name `<root>/auth` as their issuer,
+   * so this stays at the root when the calls go to /legacy (TBP-1279); Bridge 2027's tokens are checked by discovery.
+   */
   get authBaseUrl(): string {
-    return `${this.config.apiBaseUrl}/auth`;
+    return `${bridgeApiRoot(this.config.apiBaseUrl)}/auth`;
   }
 
   /** Derived: ${apiBaseUrl}/cloud-views — used for feature flag evaluation */

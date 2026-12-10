@@ -65,24 +65,26 @@ function json(status: number, body: unknown): globalThis.Response {
 
 const bridgeApi = jest.fn(async (input: any, init: any = {}) => {
   const url = new URL(String(input));
+  // Every call goes to the old API under /legacy (TBP-1279); anything else is no route here.
+  const todays = url.pathname.startsWith('/legacy/') ? url.pathname.slice('/legacy'.length) : `not under /legacy: ${url.pathname}`;
   const method = (init.method ?? 'GET').toUpperCase();
   const call: Call = {
     method,
-    path: url.pathname,
+    path: todays,
     auth: init.headers?.Authorization,
     body: init.body ? JSON.parse(init.body) : undefined,
   };
   calls.push(call);
-  const quotaMatch = url.pathname.match(/^\/usage\/quota\/(.+)$/);
+  const quotaMatch = todays.match(/^\/usage\/quota\/(.+)$/);
   if (quotaMatch) {
     const q = quotas[decodeURIComponent(quotaMatch[1])];
     if (q === 'error') return json(500, {});
     if (!q) return json(404, {});
     return json(200, q);
   }
-  if (url.pathname.startsWith('/usage/gauge/')) return json(gaugeStatus, {});
-  if (url.pathname === '/usage/ingest') return json(201, {});
-  if (url.pathname === '/session/init') {
+  if (todays.startsWith('/usage/gauge/')) return json(gaugeStatus, {});
+  if (todays === '/usage/ingest') return json(201, {});
+  if (todays === '/session/init') {
     if (entitlements === 'error') return json(500, {});
     return json(200, {
       app: { branding: {} },

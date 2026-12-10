@@ -17,7 +17,9 @@ describe('BridgeConfigService', () => {
   describe('defaults', () => {
     it('should derive authBaseUrl from default apiBaseUrl', () => {
       const svc = makeService();
-      expect(svc.authBaseUrl).toBe(`${BRIDGE_DEFAULTS.apiBaseUrl}/auth`);
+      // Today's tokens name the API's root + /auth as issuer; the calls go to /legacy (TBP-1279).
+      expect(svc.authBaseUrl).toBe('https://api.thebridge.dev/auth');
+      expect(BRIDGE_DEFAULTS.apiBaseUrl).toBe('https://api.thebridge.dev/legacy');
     });
 
     it('should derive cloudViewsBaseUrl from default apiBaseUrl', () => {
@@ -54,9 +56,9 @@ describe('BridgeConfigService', () => {
   describe('apiBaseUrl override', () => {
     it('should use the provided apiBaseUrl and derive children from it', () => {
       const svc = makeService({ apiBaseUrl: 'https://api.example.com' });
-      expect(svc.apiBaseUrl).toBe('https://api.example.com');
+      expect(svc.apiBaseUrl).toBe('https://api.example.com/legacy');
       expect(svc.authBaseUrl).toBe('https://api.example.com/auth');
-      expect(svc.cloudViewsBaseUrl).toBe('https://api.example.com/cloud-views');
+      expect(svc.cloudViewsBaseUrl).toBe('https://api.example.com/legacy/cloud-views');
     });
   });
 
@@ -77,7 +79,7 @@ describe('BridgeConfigService', () => {
   describe('introspectionUrl', () => {
     it('should derive introspectionUrl directly under apiBaseUrl (NOT under /auth)', () => {
       const svc = makeService({ apiBaseUrl: 'https://api.example.com' });
-      expect(svc.introspectionUrl).toBe('https://api.example.com/account/api-token/introspect');
+      expect(svc.introspectionUrl).toBe('https://api.example.com/legacy/account/api-token/introspect');
     });
 
     it('should use introspectionUrl override when provided', () => {
@@ -303,7 +305,7 @@ describe('BridgeConfigService', () => {
       try {
         const svc = new BridgeConfigService();
         expect(svc.appId).toBe('env-app');
-        expect(svc.apiBaseUrl).toBe('https://api.env.test');
+        expect(svc.apiBaseUrl).toBe('https://api.env.test/legacy');
         expect(svc.debug).toBe(true);
       } finally {
         for (const k of Object.keys(env)) delete process.env[k];
