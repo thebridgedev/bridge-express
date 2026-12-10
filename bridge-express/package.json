@@ -33,7 +33,7 @@
     "jest": "^29.7.0",
     "ts-jest": "^29.4.6",
     "typescript": "^5.7.3",
-    "@nebulr-group/bridge-auth-core": "0.8.1-legacy-alpha.0"
+    "@nebulr-group/bridge-auth-core": "0.8.1-legacy-alpha.1"
   },
   "keywords": [
     "express",
