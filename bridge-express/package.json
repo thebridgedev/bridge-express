@@ -1,6 +1,6 @@
 {
   "name": "@nebulr-group/bridge-express",
-  "version": "0.6.1-legacy-alpha.0",
+  "version": "0.6.1-legacy-alpha.1",
   "description": "Bridge authentication and authorization middleware for Express.js",
   "author": "Nebulr Group",
   "license": "MIT",
@@ -23,7 +23,7 @@
   "peerDependencies": {
     "express": "^4.0.0 || ^5.0.0",
     "@types/express": "^4.0.0 || ^5.0.0",
-    "@nebulr-group/bridge-auth-core": ">=0.8.1-legacy-alpha.0 <1.0.0"
+    "@nebulr-group/bridge-auth-core": ">=0.8.1-legacy-alpha.1 <1.0.0"
   },
   "devDependencies": {
     "@types/express": "^5.0.0",
