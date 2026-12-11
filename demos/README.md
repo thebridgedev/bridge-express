@@ -14,9 +14,9 @@ The owner-facing demo of `@nebulr-group/bridge-express` 1.0 (TBP-1192), recorded
 | `GET /me` | a credential, no flag | the caller; a key gets `403 KEY_ROUTE_NOT_OPEN` |
 | `GET /gate` | flag `port-demo-gate` (its rule names a privilege) | a person, the app key, or a workspace key naming its workspace |
 | `GET /plan` | flag `port-demo-plan` (its rule names the plan feature `port-demo`) | `402 FEATURE_NOT_IN_PLAN` on Demo Free |
-| `POST /webhooks/bridge` | open (a rule), checked by signature | a signed webhook accepted, a forged one refused |
+| `POST /webhooks/bridge` | open (a rule), checked by signature | a real event from Bridge accepted (the person renames their workspace), a signed one accepted, a forged one refused |
 
-The steps: the API is ready; no credential is 401; the test person signs in; their token on `/me` and `/gate`; the app key on `/gate` (200) and `/me` (403); the workspace key on `/gate`; the plan gate `402 FEATURE_NOT_IN_PLAN`; a signed webhook accepted and a forged one refused; after signing out, the same token refused (`401 revoked`).
+The steps: the API is ready; no credential is 401; the test person signs in; their token on `/me` and `/gate`; the app key on `/gate` (200) and `/me` (403); the workspace key on `/gate`; the plan gate `402 FEATURE_NOT_IN_PLAN`; a signed webhook accepted and a forged one refused; a real webhook from Bridge accepted; after signing out, the same token refused (`401 revoked`).
 
 ## Settings
 
@@ -32,6 +32,7 @@ All from the environment, or from a file named by `DEMO_ENV_FILE` (`KEY=value` l
 | `DEMO_USER_EMAIL` | tools | the test person |
 | `DEMO_USER_PASSWORD_FILE` | tools | a file holding the test person's password |
 | `DEMO_API` | tools, demo | default `http://localhost:3101` |
+| `DEMO_API_LOG` | check, demo | the file the API's output goes to: `tools/rename-workspace.mjs` waits there for the API's line saying it accepted Bridge's event. The demo's default is `/tmp/pd-ex-api.log` |
 | `PORT` | API | default `3101` |
 | `DEMO_TOKEN_FILE` | tools, demo | where the person's token is kept between steps (mode 600); default `$TMPDIR/bridge-express-stage-demo/token` |
 | `DEMO_PLAN_GATE_STATUS` | check | `200` once the workspace is on Demo Pro; otherwise the plan gate must answer `402 FEATURE_NOT_IN_PLAN` |
@@ -42,7 +43,23 @@ What the stage app must have for every step to pass:
 - the test person signs in with email and password, with no second step;
 - the workspace is on **Demo Free** when the demo runs (the front-end demos upgrade it with 4242: put it back first);
 - `port-demo-gate` is on for the test person, the app key and the workspace key (each must hold the privilege its rule names);
-- a webhook secret for the app.
+- a webhook secret for the app;
+- for the real webhook: the app's webhook on, at a public https address that reaches this API's `/webhooks/bridge`.
+
+### The real webhook
+
+Bridge needs a public https address to deliver to, so the run uses a throwaway tunnel and switches the Port demos app's webhook on only for the run (owner, 11 Dec 2026):
+
+```bash
+cloudflared tunnel --no-autoupdate --url http://localhost:3101      # prints https://<name>.trycloudflare.com
+# in a bridge-server checkout of feat/port-demo-app (6be557dc or later), the dev container command from
+# ~/.config/bridge-server/port-demos/README.md, running:
+#   bun --conditions=@bridge-server/source tools/parity/port-demo-webhook.ts --url https://<name>.trycloudflare.com/webhooks/bridge --on
+# ... run the check and record ...
+#   bun --conditions=@bridge-server/source tools/parity/port-demo-webhook.ts --off
+```
+
+Switch it off and close the tunnel after every run. The webhook's settings take the app's developer, never the app key (TBP-917).
 
 ## Run it
 
@@ -50,10 +67,10 @@ What the stage app must have for every step to pass:
 cd demos/stage-demo
 npm install                      # the alpha package from npm
 npm run build
-DEMO_ENV_FILE=/path/to/port-demos.env npm start          # the API on :3101
+DEMO_ENV_FILE=/path/to/port-demos.env npm start > /tmp/pd-ex-api.log 2>&1   # the API on :3101; its log is DEMO_API_LOG
 
 # in another shell
-DEMO_ENV_FILE=/path/to/port-demos.env npm run check      # every step; must pass before recording
+DEMO_ENV_FILE=/path/to/port-demos.env DEMO_API_LOG=/tmp/pd-ex-api.log npm run check   # every step; must pass before recording
 DEMO_ENV_FILE=/path/to/port-demos.env node tools/check.mjs --partial   # only what the settings allow
 ```
 

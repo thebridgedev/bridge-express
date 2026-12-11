@@ -1,7 +1,7 @@
 /**
  * bridge-express 1.0 on stage (TBP-1192, milestone "Plugin quality & backend SDK"): a fresh Express API on the
  * published alpha package (demos/stage-demo, port 3101) answers a person's token, the app key and a workspace key,
- * refuses the plan gate, accepts a signed webhook and refuses a forged one, and refuses a token once its session ends.
+ * refuses the plan gate, accepts a real webhook from Bridge (sent through a tunnel to the demo API) and refuses a forged one, and refuses a token once its session ends.
  * The ticket's "How to demo", as terminal steps with curl.
  *
  * Before recording: the demo API runs (`npm start` in demos/stage-demo) and `npm run check` there passes against
@@ -26,6 +26,8 @@ const SECRETS = ['BRIDGE_APP_KEY', 'DEMO_WORKSPACE_KEY', 'BRIDGE_WEBHOOK_SECRETS
 	.flatMap((name) => (process.env[name] ?? '').split(','))
 	.map((value) => value.trim())
 	.filter((value) => value.length > 0);
+// The demo API's log, where it says which webhooks it accepted (demos/README.md).
+const API_LOG = process.env.DEMO_API_LOG ?? '/tmp/pd-ex-api.log';
 const STATUS = `-w '\\nHTTP %{http_code}\\n'`;
 const shell = { cwd: APP_DIR, promptDir: 'my-express-api', redact: SECRETS, env: { DEMO_TOKEN_FILE: TOKEN_FILE } };
 
@@ -85,11 +87,20 @@ test('bridge-express 1.0: an Express API that checks every caller the way bridge
 		expect(output).toContain('HTTP 402');
 	});
 
-	await step("A webhook signed with the app's webhook secret is accepted; a forged one is refused", async () => {
-		const send = (forged: string) =>
-			`curl -s -X POST ${API}/webhooks/bridge -H "content-type: application/json" -H "bridge-event-type: workspace.updated" -H "$(node tools/sign-webhook.mjs event.json${forged})" --data-binary @event.json ${STATUS}`;
-		const { output } = await demo.terminal(`${send('')} && ${send(' --forged')}`, shell);
-		expect(output).toContain('"accepted":true');
+	await step('The person renames their workspace in Bridge; Bridge sends the app a webhook, and the API accepts it', async () => {
+		const { output } = await demo.terminal(`node tools/rename-workspace.mjs "Demo workspace (renamed)"`, {
+			...shell,
+			env: { ...shell.env, DEMO_API_LOG: API_LOG },
+			waitLabel: 'Waited for Bridge',
+		});
+		expect(output).toContain('webhook accepted: tenant.updated');
+	});
+
+	await step('A webhook forged without the secret is refused', async () => {
+		const { output } = await demo.terminal(
+			`curl -s -X POST ${API}/webhooks/bridge -H "content-type: application/json" -H "bridge-event-type: tenant.updated" -H "$(node tools/sign-webhook.mjs event.json --forged)" --data-binary @event.json ${STATUS}`,
+			shell,
+		);
 		expect(output).toContain('"reason":"mismatch"');
 		expect(output).toContain('HTTP 401');
 	});

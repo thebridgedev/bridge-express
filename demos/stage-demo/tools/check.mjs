@@ -133,6 +133,16 @@ await step('a forged webhook: 401', [], async () =>
   expectAnswer(await call('/webhooks/bridge', { method: 'POST', headers: signed(true), body: readFileSync(join(here, '..', 'event.json')) }), 401, (body) => body.reason === 'mismatch'),
 );
 
+// A real event from Bridge: the person renames their workspace, Bridge sends the app's webhook through the address the
+// Port demos app has on file (a tunnel to this API, switched on for the run), and the API's own log says it accepted it.
+await step('a real webhook from Bridge (the person renames their workspace): accepted', [...PERSON, 'BRIDGE_WEBHOOK_SECRETS', 'DEMO_API_LOG'], async () => {
+  if (person === null) throw new Error('not signed in');
+  const out = execFileSync(process.execPath, [join(here, 'rename-workspace.mjs'), 'Demo workspace (renamed by the check)'], { encoding: 'utf8' });
+  const line = out.split('\n').find((text) => text.startsWith("The API's log:"));
+  if (!line) throw new Error(out.trim());
+  return line.replace("The API's log: ", '');
+});
+
 await step('after signing out, the same token is refused (401 revoked) within seconds', PERSON, async () => {
   if (person === null) throw new Error('not signed in');
   await signOut(person.token);
