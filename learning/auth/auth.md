@@ -34,7 +34,7 @@ const bridge = bridgeMiddleware(createBridgeServer(), {
 
 The first rule that matches decides. A route no rule names needs a credential, unless `defaultAccess: 'public'`.
 
-The middleware runs before Express picks a route, so it matches the request's path, never a route's pattern. Mount it where it should apply: `app.use(bridge)` for the whole app, `router.use(bridge)` for one router.
+The middleware runs before Express picks a route, so it matches the request's path, never a route's pattern. Mount it where it should apply: `app.use(bridge)` for the whole app, `router.use(bridge)` for one router. A rule for `GET` covers `HEAD` too, as Express answers `HEAD` with the `GET` handler. Put `cors()` before the bridge middleware, so a browser's preflight (`OPTIONS`, which carries no credential) is answered before the check.
 
 ## Keys need a flag
 

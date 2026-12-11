@@ -64,6 +64,14 @@ describe('rules', () => {
     }
   });
 
+  it('a rule for GET covers HEAD, which Express answers with the GET handler', async () => {
+    const gated = bridgeMiddleware(server, { rules: [{ match: '/beta', method: 'GET', featureFlag: 'beta' }] });
+    const other = express();
+    other.use(gated);
+    other.get('/beta', ok(gated));
+    expect((await request(other).head('/beta').set('authorization', 'Bearer good')).status).toBe(403);
+  });
+
   it('defaultAccess public lets an unlisted route through, a credential still checked', async () => {
     const open = bridgeMiddleware(server, { defaultAccess: 'public' });
     const other = express();

@@ -64,5 +64,7 @@ export function compileRules(rules: readonly RouteRule[]): CompiledRule[] {
 export function findRule(rules: readonly CompiledRule[], request: RequestLike): RouteRule | undefined {
   const path = rulePathOf(request);
   const method = (request.method ?? '').toUpperCase();
-  return rules.find(({ rule, pattern }) => (rule.method === undefined || rule.method.toUpperCase() === method) && pattern.test(path))?.rule;
+  // Express answers HEAD with the GET route's handler: a rule for GET covers HEAD too, so HEAD cannot pass a GET gate.
+  const covers = (ruleMethod: string) => ruleMethod === method || (ruleMethod === 'GET' && method === 'HEAD');
+  return rules.find(({ rule, pattern }) => (rule.method === undefined || covers(rule.method.toUpperCase())) && pattern.test(path))?.rule;
 }
