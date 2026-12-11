@@ -95,3 +95,24 @@ jobs:
           cp .github/workflows/scripts/express-boot-smoke.js install-test/
           cd install-test
           node express-boot-smoke.js
+
+  # The sample backend: built with no Bridge settings at all (a build never needs the app key), then started as
+  # `npm start` starts it. Without the app key it must refuse to start; with one it answers its open route.
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Build the package and the demo
+        run: |
+          cd bridge-express && npm install --no-package-lock --no-audit --no-fund && npm run build && cd ..
+          npm run build:demo
+
+      - name: Start the demo
+        run: npm run demo:smoke

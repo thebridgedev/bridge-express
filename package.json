@@ -8,7 +8,10 @@
     "test": "npm test --prefix bridge-express",
     "test:install": "bash scripts/test-install.sh",
     "package": "cd bridge-express && npm pack --pack-destination ../",
-    "check:docs-links": "node scripts/check-docs-links.mjs"
+    "check:docs-links": "node scripts/check-docs-links.mjs",
+    "build:demo": "npm install --prefix demo --no-package-lock --no-audit --no-fund && npm run build --prefix demo",
+    "start:demo": "npm start --prefix demo",
+    "demo:smoke": "node scripts/demo-smoke.mjs"
   },
   "devDependencies": {}
 }
