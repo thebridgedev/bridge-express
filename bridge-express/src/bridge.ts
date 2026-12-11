@@ -7,7 +7,7 @@ import { answerRefusal, type ResponseLike } from './refusal';
 import { bridgeStateOf, pathOf, setBridgeState, type RequestLike } from './request-context';
 import { requireCaller, type Accept, type Log } from './require-caller';
 import { compileRules, findRule } from './rules';
-import { serverOptionsOf, withBridgeClient } from './server';
+import { serverOptionsOf } from './server';
 
 type Hints = Readonly<Record<string, Hint>>;
 
@@ -192,12 +192,11 @@ export function bridgeMiddleware(server: BridgeServer, options: BridgeMiddleware
     get management(): BridgeManagement {
       if (management === undefined) {
         const made = serverOptionsOf(server);
-        const fetchFn = (made?.fetch as typeof fetch | undefined) ?? globalThis.fetch;
+        // The management client names bridge-express, then auth-core, in Bridge-Client (auth-core's bridgeClientFetch).
         management = createBridgeManagement({
           server,
           ...(made === undefined ? {} : { appKey: made.appKey }),
-          // Bridge-Client on its calls too (TBP-1257): bridge-nestjs's management client sends none.
-          fetch: made === undefined ? fetchFn : withBridgeClient(fetchFn, made.issuer),
+          ...(made?.fetch === undefined ? {} : { fetch: made.fetch as typeof fetch }),
         });
       }
       return management;

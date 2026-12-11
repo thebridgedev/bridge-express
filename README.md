@@ -86,7 +86,7 @@ BRIDGE_DEBUG=true
 
 ## Publishing
 
-Published from a version tag through `.github/workflows/publish-pipeline.yml`, only after the Express 4 and 5 install tests pass. `npm run package` builds a `.tgz` locally.
+The 1.0 line is released from the `v1` branch (the 0.x line stays on `main`). Published from a version tag through `.github/workflows/publish-pipeline.yml`, only after the Express 4 and 5 install tests pass. `npm run package` builds a `.tgz` locally.
 
 ## Other Bridge packages
 

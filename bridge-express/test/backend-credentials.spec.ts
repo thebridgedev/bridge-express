@@ -6,7 +6,7 @@ import { middlewareApp, requireApp } from './support/apps';
 
 /**
  * TBP-412: bridge-express 1.0 meets every line of the backend credentials reference. The rows and the stand-in for
- * Bridge are bridge-nestjs 1.0.0-alpha.11's `test/conformance` files, copied unchanged; the same rows run against the
+ * Bridge are bridge-nestjs 1.0.0-alpha.12's `test/conformance` files, copied unchanged; the same rows run against the
  * middleware (with its rules) and against `bridge.require` called in a handler, and must give the same answers.
  */
 async function call(app: Parameters<typeof request>[0], row: Row) {
@@ -27,7 +27,7 @@ function meets(answer: Awaited<ReturnType<typeof call>>, row: Row): void {
 const rows = BACKEND_CREDENTIALS.map((row) => [row.line, row] as const);
 
 describe('backend credentials reference (TBP-412): the bridge middleware', () => {
-  it('has all 31 rows of bridge-nestjs 1.0.0-alpha.11', () => expect(BACKEND_CREDENTIALS).toHaveLength(31));
+  it('has all 31 rows of bridge-nestjs 1.0.0-alpha.12', () => expect(BACKEND_CREDENTIALS).toHaveLength(31));
   it.each(rows)('%s', async (_line, row) => meets(await call(middlewareApp(bridgeFor(row)).app, row), row));
 });
 

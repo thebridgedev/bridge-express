@@ -28,7 +28,7 @@ const bridge = bridgeMiddleware(createBridgeServer(), {
 | Key | What it does |
 |---|---|
 | `match` | The path: `*` is one segment, `**` any number. Case and a trailing slash are ignored; the path is decoded and repeated slashes collapsed before matching. |
-| `method` | Limits the rule to one HTTP method. |
+| `method` | Limits the rule to one HTTP method, case and blanks ignored. `GET` covers `HEAD` too (Express runs the GET handler for both); `HEAD` covers only `HEAD`. |
 | `public` | Open to everyone. A credential that comes is still checked; one that does not check out is ignored, never trusted. |
 | `featureFlag` | The flag (or `{ any }` / `{ all }`) that must be on for the caller. |
 

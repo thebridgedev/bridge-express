@@ -8,18 +8,18 @@ The 1.0 line (on `@nebulr-group/bridge-auth-core` 1.0). The 0.x line stays on `m
 
 The first 1.0 alpha, built from bridge-nestjs 1.0, the reference for every Bridge backend.
 
-**Caught up with:** `@nebulr-group/bridge-nestjs` **1.0.0-alpha.11**, on `@nebulr-group/bridge-auth-core` **1.0.0-alpha.34** (the exact version this package depends on).
+**Caught up with:** `@nebulr-group/bridge-nestjs` **1.0.0-alpha.12**, on `@nebulr-group/bridge-auth-core` **1.0.0-alpha.35** (the exact version this package depends on).
 
 ### Added
 
 - **Setup, in Express's own style (naming table):** `bridgeMiddleware(createBridgeServer(…), options)`. `createBridgeServer` is auth-core's, with `BRIDGE_ISSUER` and `BRIDGE_APP_KEY` read from the environment when it is called, and this package named in `Bridge-Client` (`bridge-express/<version> auth-core/<version>`, TBP-1257). The middleware is also the object with every call: `require`, `actorOf`, `flags`, `enabled`, `quota`, `count`, `flush`, `verify`, `check`, `status`, `metadata`, `management`, `close`, `server`, `ready`.
 - **Refuses to start without the app key (TBP-1288).** `createBridgeServer` throws `[bridge] createBridgeServer has no app key …` when the key is missing, empty or blank. Importing the package reads no setting, so a build never needs it.
-- **The same answers as bridge-nestjs (TBP-412).** The middleware and `bridge.require` decide as bridge-nestjs 1.0.0-alpha.11's guard and `BridgeService.require`: a person's token or a key, the revocation list, a key refused on a route no flag gates (`403 KEY_ROUTE_NOT_OPEN`), the feature-refusal bodies (`402 FEATURE_NOT_IN_PLAN`, `403 FEATURE_OFF`), the workspace's refusals for a write, `503` never yes. bridge-nestjs's 31 backend credentials rows run unchanged against both.
-- **Route rules (D1):** `rules: [{ match, method, public, featureFlag }]`, `defaultAccess`, `strictWrites`, `manageRoute`, `debug`.
+- **The same answers as bridge-nestjs (TBP-412).** The middleware and `bridge.require` decide as bridge-nestjs 1.0.0-alpha.12's guard and `BridgeService.require`: a person's token or a key, the revocation list, a key refused on a route no flag gates (`403 KEY_ROUTE_NOT_OPEN`), the feature-refusal bodies (`402 FEATURE_NOT_IN_PLAN`, `403 FEATURE_OFF`), the workspace's refusals for a write, `503` never yes. bridge-nestjs's 31 backend credentials rows run unchanged against both.
+- **Route rules (D1):** `rules: [{ match, method, public, featureFlag }]`, `defaultAccess`, `strictWrites`, `manageRoute`, `debug`. As bridge-nestjs 1.0.0-alpha.12 (TBP-1288): a `GET` rule covers `HEAD` too (Express runs the GET handler for HEAD), a `HEAD` rule covers only `HEAD`, and a rule's method ignores case and blanks. Each path segment is decoded on its own, so an escaped slash (`a%2Fb`) stays one segment, as Express's router reads it.
 - **`bridge.require(req, { accept, featureFlag, public, strict })` (D3)** throws auth-core's `BridgeRefusal`; **`bridgeErrorHandler()`** answers it.
 - **Flags (D2):** `bridge.flags.forRequest(req)`, `forVisitor()`, `forWorkspace(id)`; `requireFlag(requirement)` route middleware.
 - **Plan limits and usage:** `requireQuota(metric, { current })`, `syncQuota`, `requireEntitlement`, `meter`, `bridge.quota(metric, { workspace })`, with bridge-nestjs's bodies (`402 QUOTA_EXCEEDED`, `402 BILLING_GATE_ENGAGED`, `503 QUOTA_UNAVAILABLE` with its `reason`).
-- **The management client** (`bridge.management`, `createBridgeManagement`), bridge-nestjs's, which also sends `Bridge-Client`.
+- **The management client** (`bridge.management`, `createBridgeManagement`), bridge-nestjs's: every call names `bridge-express`, then auth-core, in `Bridge-Client`, through auth-core's `bridgeClientFetch` (only to Bridge's origin, only with a credential).
 - **Webhooks:** `verifyWebhook` and its helpers, bridge-nestjs's.
 - **Supported versions:** Express 4 and 5, Node 20.19 or later. CI runs the unit suite on both, installs the packed package, checks its exports and boots a real app on each before every publish.
 - A sample backend (`demo/`) and the guides (`learning/`).

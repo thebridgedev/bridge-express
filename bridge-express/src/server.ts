@@ -1,5 +1,4 @@
 import { createBridgeServer as createAuthCoreServer, type BridgeServer, type BridgeServerOptions } from '@nebulr-group/bridge-auth-core/server';
-import authCorePackage from '@nebulr-group/bridge-auth-core/package.json';
 import { VERSION } from './version';
 
 /** What this package says it is in `Bridge-Client` (auth-core adds its own name after it). */
@@ -17,41 +16,6 @@ const given = new WeakMap<object, Made>();
 /** The issuer, app key and fetch a server was made with, when it was made by this package's `createBridgeServer`. */
 export function serverOptionsOf(server: object): Made | undefined {
   return given.get(server);
-}
-
-/** auth-core's version, as its package.json says. */
-function authCoreVersion(): string | null {
-  return typeof authCorePackage.version === 'string' ? authCorePackage.version : null;
-}
-
-/**
- * A fetch that names this package and auth-core in `Bridge-Client` on every request to the issuer's origin, as
- * auth-core's server does for its own requests (TBP-1257). For the management client, whose calls all carry a
- * credential (the app key, a workspace key or the caller's token) but which takes no `packages` of its own.
- */
-export function withBridgeClient(fetchFn: typeof fetch, issuer: string): typeof fetch {
-  let origin: string | null = null;
-  try {
-    origin = new URL(issuer).origin;
-  } catch {
-    origin = null;
-  }
-  const core = authCoreVersion();
-  const value = `${PACKAGE.name}/${PACKAGE.version}${core === null ? '' : ` auth-core/${core}`}`;
-  return ((input: RequestInfo | URL, init?: RequestInit) => {
-    const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
-    let sameOrigin = false;
-    try {
-      sameOrigin = origin !== null && new URL(url).origin === origin;
-    } catch {
-      sameOrigin = false;
-    }
-    if (!sameOrigin) return fetchFn(input, init);
-    const headers = new Headers(init?.headers ?? (input instanceof Request ? input.headers : undefined));
-    if (!headers.has('x-api-key') && !headers.has('authorization')) return fetchFn(input, init);
-    headers.set('Bridge-Client', value);
-    return fetchFn(input, { ...init, headers });
-  }) as typeof fetch;
 }
 
 /**

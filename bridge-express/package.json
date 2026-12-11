@@ -25,7 +25,7 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "@nebulr-group/bridge-auth-core": "1.0.0-alpha.34"
+    "@nebulr-group/bridge-auth-core": "1.0.0-alpha.35"
   },
   "peerDependencies": {
     "express": "^4.0.0 || ^5.0.0"
