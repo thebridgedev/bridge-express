@@ -2,7 +2,7 @@ name: PR gate
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, v1]
 
 permissions:
   contents: read
@@ -11,6 +11,6 @@ jobs:
   gate:
     uses: thebridgedev/auth-core/.github/workflows/merge-gate.yml@main
     with:
-      # npm workspace with a root package-lock: frozen install.
-      working-directory: .
-      install-command: npm ci --ignore-scripts --no-audit --no-fund
+      # npm, no tracked lockfile: prove every pinned version resolves.
+      working-directory: bridge-express
+      install-command: npm install --no-package-lock --ignore-scripts --no-audit --no-fund

@@ -1,14 +1,19 @@
-# Test that the packed package installs cleanly with Express 4 and Express 5
+# The supported versions (TBP-825, TBP-741): Express 4 and 5, the current major and the one before. For each, the unit
+# suite (the 31 backend credentials rows included), then the packed package installed into a fresh folder, its exports
+# checked and a real app booted from it. publish-pipeline.yml needs this on a version tag: a failure on either Express
+# blocks the publish.
 name: Test install
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, v1]
   push:
-    branches: [main]
+    branches: [main, v1]
+  workflow_call:
 
 jobs:
-  install-test:
+  # The unit suite on each supported Express: the dev install, then express swapped for the matrix version (not saved).
+  unit-test:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -21,12 +26,39 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
+
+      - name: Install with Express ${{ matrix.express-version }}
+        working-directory: bridge-express
+        run: |
+          npm install --no-package-lock --ignore-scripts --no-audit --no-fund
+          npm install --no-package-lock --ignore-scripts --no-audit --no-fund --no-save express@^${{ matrix.express-version }}.0.0
+          node -e "const v=require('express/package.json').version; if (v.split('.')[0] !== '${{ matrix.express-version }}') throw new Error('expected Express ${{ matrix.express-version }}, got ' + v); console.log('Express ' + v)"
+
+      - name: Unit tests on Express ${{ matrix.express-version }}
+        working-directory: bridge-express
+        run: npm test
+
+  install-test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        express-version: ['4', '5']
+        node-version: ['20.19.0', '24']
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
 
       - name: Build and pack package
         run: |
           cd bridge-express
-          npm install
+          npm install --no-package-lock --no-audit --no-fund
           npm run build
           npm pack
           mv nebulr-group-bridge-express-*.tgz ../install-test-pkg.tgz
@@ -36,9 +68,7 @@ jobs:
           mkdir -p install-test
           cd install-test
           npm init -y
-          npm install \
-            express@^${{ matrix.express-version }}.0.0 \
-            @types/express@^${{ matrix.express-version }}.0.0
+          npm install express@^${{ matrix.express-version }}.0.0
           npm install ../install-test-pkg.tgz
           echo "Install with Express ${{ matrix.express-version }} succeeded"
 
@@ -47,8 +77,21 @@ jobs:
           cd install-test
           node -e "
             const pkg = require('@nebulr-group/bridge-express');
-            if (!pkg.createBridge) throw new Error('createBridge not exported');
-            if (!pkg.BridgeHttpService) throw new Error('BridgeHttpService not exported');
-            if (!pkg.BridgeHttpError) throw new Error('BridgeHttpError not exported');
+            const expected = [
+              'createBridgeServer', 'bridgeMiddleware', 'bridgeErrorHandler', 'requireFlag', 'requireQuota', 'syncQuota',
+              'requireEntitlement', 'meter', 'createBridgeManagement', 'verifyWebhook', 'BridgeError', 'BridgeRefusal',
+              'isBridgeError', 'FlagSet',
+            ];
+            const missing = expected.filter((name) => pkg[name] === undefined);
+            if (missing.length) throw new Error('not exported: ' + missing.join(', '));
+            for (const gone of ['bridgeAuth', 'BridgeHttpService', 'BridgeConfigService', 'FeatureFlagService']) {
+              if (pkg[gone] !== undefined) throw new Error(gone + ' is a 0.x export and should be gone');
+            }
             console.log('All exports OK for Express ${{ matrix.express-version }}');
           "
+
+      - name: Boot an app with the middleware
+        run: |
+          cp .github/workflows/scripts/express-boot-smoke.js install-test/
+          cd install-test
+          node express-boot-smoke.js
