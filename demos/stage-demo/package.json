@@ -1,0 +1,22 @@
+{
+  "name": "bridge-express-stage-demo",
+  "version": "1.0.0-alpha.0",
+  "description": "The stage demo of @nebulr-group/bridge-express 1.0: a small Express API on the published alpha package",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node --env-file-if-exists=.env dist/main.js",
+    "check": "node tools/check.mjs",
+    "sign-in": "node tools/sign-in.mjs"
+  },
+  "dependencies": {
+    "@nebulr-group/bridge-express": "1.0.0-alpha.0",
+    "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.10.7",
+    "typescript": "^5.7.3"
+  }
+}
