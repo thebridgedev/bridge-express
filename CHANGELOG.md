@@ -1,0 +1,29 @@
+# Changelog
+
+The 1.0 line (on `@nebulr-group/bridge-auth-core` 1.0). The 0.x line stays on `main` and its tags.
+
+## [Unreleased]
+
+## [1.0.0-alpha.0] - 2026-12-11
+
+The first 1.0 alpha, built from bridge-nestjs 1.0, the reference for every Bridge backend.
+
+**Caught up with:** `@nebulr-group/bridge-nestjs` **1.0.0-alpha.11**, on `@nebulr-group/bridge-auth-core` **1.0.0-alpha.34** (the exact version this package depends on).
+
+### Added
+
+- **Setup, in Express's own style (naming table):** `bridgeMiddleware(createBridgeServer(…), options)`. `createBridgeServer` is auth-core's, with `BRIDGE_ISSUER` and `BRIDGE_APP_KEY` read from the environment when it is called, and this package named in `Bridge-Client` (`bridge-express/<version> auth-core/<version>`, TBP-1257). The middleware is also the object with every call: `require`, `actorOf`, `flags`, `enabled`, `quota`, `count`, `flush`, `verify`, `check`, `status`, `metadata`, `management`, `close`, `server`, `ready`.
+- **Refuses to start without the app key (TBP-1288).** `createBridgeServer` throws `[bridge] createBridgeServer has no app key …` when the key is missing, empty or blank. Importing the package reads no setting, so a build never needs it.
+- **The same answers as bridge-nestjs (TBP-412).** The middleware and `bridge.require` decide as bridge-nestjs 1.0.0-alpha.11's guard and `BridgeService.require`: a person's token or a key, the revocation list, a key refused on a route no flag gates (`403 KEY_ROUTE_NOT_OPEN`), the feature-refusal bodies (`402 FEATURE_NOT_IN_PLAN`, `403 FEATURE_OFF`), the workspace's refusals for a write, `503` never yes. bridge-nestjs's 31 backend credentials rows run unchanged against both.
+- **Route rules (D1):** `rules: [{ match, method, public, featureFlag }]`, `defaultAccess`, `strictWrites`, `manageRoute`, `debug`.
+- **`bridge.require(req, { accept, featureFlag, public, strict })` (D3)** throws auth-core's `BridgeRefusal`; **`bridgeErrorHandler()`** answers it.
+- **Flags (D2):** `bridge.flags.forRequest(req)`, `forVisitor()`, `forWorkspace(id)`; `requireFlag(requirement)` route middleware.
+- **Plan limits and usage:** `requireQuota(metric, { current })`, `syncQuota`, `requireEntitlement`, `meter`, `bridge.quota(metric, { workspace })`, with bridge-nestjs's bodies (`402 QUOTA_EXCEEDED`, `402 BILLING_GATE_ENGAGED`, `503 QUOTA_UNAVAILABLE` with its `reason`).
+- **The management client** (`bridge.management`, `createBridgeManagement`), bridge-nestjs's, which also sends `Bridge-Client`.
+- **Webhooks:** `verifyWebhook` and its helpers, bridge-nestjs's.
+- **Supported versions:** Express 4 and 5, Node 20.19 or later. CI runs the unit suite on both, installs the packed package, checks its exports and boots a real app on each before every publish.
+- A sample backend (`demo/`) and the guides (`learning/`).
+
+### Removed
+
+- The 0.x API (`bridgeAuth`, `BridgeHttpService`, `BridgeConfigService`, `FeatureFlagService`, …), which talked to the old Bridge. It stays on the 0.x line.
