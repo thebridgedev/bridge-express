@@ -227,7 +227,7 @@ describe('with auth-core checking real tokens (a signed issuer in memory)', () =
     const call = issuer.calls.find((each) => each.url.endsWith('/workspaces/ws-1'));
     expect(call?.headers['x-api-key']).toBe('the-app-key');
     expect(call?.headers['bridge-workspace']).toBe('ws-1');
-    expect(call?.headers['bridge-client']).toMatch(/^bridge-express\/\S+ auth-core\/1\.0\.0-alpha\.35$/);
+    expect(call?.headers['bridge-client']).toMatch(/^bridge-express\/\S+ auth-core\/1\.0\.0-alpha\.36$/);
   });
 });
 

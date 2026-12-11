@@ -4,6 +4,16 @@ The 1.0 line (on `@nebulr-group/bridge-auth-core` 1.0). The 0.x line stays on `m
 
 ## [Unreleased]
 
+## [1.0.0-alpha.1] - 2026-12-11
+
+**Caught up with:** `@nebulr-group/bridge-nestjs` **1.0.0-alpha.13**, on `@nebulr-group/bridge-auth-core` **1.0.0-alpha.36** (the exact version this package depends on). bridge-nestjs's credential rows are unchanged since alpha.12.
+
+Names proposed, may change before beta: the Express-specific names in the naming table's section 3 (`bridgeMiddleware`, `bridgeErrorHandler`, `requireFlag`, `requireQuota`, `requireEntitlement`, …) are not yet approved as final.
+
+### Fixed
+
+- **A workspace key keeps working after its workspace changes plan (TBP-1321).** auth-core 1.0.0-alpha.35 refused every key of a workspace as `revoked` once its plan had changed (an upgrade, downgrade or checkout), though Bridge still accepted it. With auth-core 1.0.0-alpha.36 a plan change no longer refuses a workspace's keys; a person's token is still refused until it renews.
+
 ## [1.0.0-alpha.0] - 2026-12-11
 
 The first 1.0 alpha, built from bridge-nestjs 1.0, the reference for every Bridge backend.

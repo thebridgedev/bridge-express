@@ -1,6 +1,6 @@
 {
   "name": "@nebulr-group/bridge-express",
-  "version": "1.0.0-alpha.0",
+  "version": "1.0.0-alpha.1",
   "description": "The Bridge for Express: access tokens and keys checked against the app's revocation list, flag-gated routes, plan limits, \"count this\", the management client and webhook checks, as one middleware on auth-core's server.",
   "author": "Nebulr Group",
   "license": "MIT",
@@ -25,7 +25,7 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "@nebulr-group/bridge-auth-core": "1.0.0-alpha.35"
+    "@nebulr-group/bridge-auth-core": "1.0.0-alpha.36"
   },
   "peerDependencies": {
     "express": "^4.0.0 || ^5.0.0"

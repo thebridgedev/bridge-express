@@ -22,7 +22,7 @@ describe('the package a backend runs', () => {
     expect(VERSION).toBe(pkg.version);
   });
 
-  it('names bridge-express, then auth-core, in Bridge-Client on every request with the app key (auth-core 1.0.0-alpha.35)', async () => {
+  it('names bridge-express, then auth-core, in Bridge-Client on every request with the app key (auth-core 1.0.0-alpha.36)', async () => {
     const issuer = await createSignedIssuer();
     const sent: { path: string; key: string | null; client: string | null }[] = [];
     const watched = ((input: RequestInfo | URL, init?: RequestInit) => {
