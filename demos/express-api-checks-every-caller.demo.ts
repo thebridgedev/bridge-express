@@ -78,10 +78,11 @@ test('bridge-express 1.0: an Express API that checks every caller the way bridge
 		expect(output).toContain('HTTP 200');
 	});
 
-	await step('On the Demo Free plan, the route behind the plan feature says no', async () => {
+	await step('On the Demo Free plan, the route behind the plan feature answers 402: not in the plan', async () => {
 		const { output } = await demo.terminal(`curl -s ${API}/plan -H "Authorization: Bearer $TOKEN" ${STATUS}`, { ...shell, env: { ...shell.env, TOKEN: token } });
-		expect(output).toMatch(/FEATURE_NOT_IN_PLAN|FEATURE_OFF/);
-		expect(output).toMatch(/HTTP 40[23]/);
+		expect(output).toContain('"code":"FEATURE_NOT_IN_PLAN"');
+		expect(output).toContain('urn:bridge:problem:entitlement-missing');
+		expect(output).toContain('HTTP 402');
 	});
 
 	await step("A webhook signed with the app's webhook secret is accepted; a forged one is refused", async () => {

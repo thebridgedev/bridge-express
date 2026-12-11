@@ -107,13 +107,16 @@ await step('a workspace key naming its workspace on the flag-gated route: 200', 
   );
 });
 
-await step('the plan gate (port-demo-plan) on a plan without port-demo: refused', PERSON, async () => {
+await step('the plan gate (port-demo-plan) on a plan without port-demo: 402 FEATURE_NOT_IN_PLAN', PERSON, async () => {
   if (person === null) throw new Error('not signed in');
-  // 402 FEATURE_NOT_IN_PLAN when Bridge names the plan feature that keeps the flag off, else 403 FEATURE_OFF.
-  // DEMO_PLAN_GATE_STATUS pins one (or 200, once the workspace is on Demo Pro).
-  const pinned = process.env.DEMO_PLAN_GATE_STATUS?.trim();
-  const expected = pinned ? Number(pinned) : [402, 403];
-  return expectAnswer(await call('/plan', { headers: bearer() }), expected, (body) => pinned === '200' || ['FEATURE_NOT_IN_PLAN', 'FEATURE_OFF'].includes(body.code));
+  // The reference row: a flag the plan keeps off answers 402 FEATURE_NOT_IN_PLAN, type urn:bridge:problem:entitlement-missing.
+  // DEMO_PLAN_GATE_STATUS=200 overrides it, once the workspace is on Demo Pro.
+  if (process.env.DEMO_PLAN_GATE_STATUS?.trim() === '200') return expectAnswer(await call('/plan', { headers: bearer() }), 200);
+  return expectAnswer(
+    await call('/plan', { headers: bearer() }),
+    402,
+    (body) => body.code === 'FEATURE_NOT_IN_PLAN' && body.type === 'urn:bridge:problem:entitlement-missing',
+  );
 });
 
 function signed(forged) {
