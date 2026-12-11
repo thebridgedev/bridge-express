@@ -8,7 +8,8 @@
     "build": "tsc -p tsconfig.json",
     "start": "node --env-file-if-exists=.env dist/main.js",
     "check": "node tools/check.mjs",
-    "sign-in": "node tools/sign-in.mjs"
+    "sign-in": "node tools/sign-in.mjs",
+    "sign-out": "node tools/sign-out.mjs"
   },
   "dependencies": {
     "@nebulr-group/bridge-express": "1.0.0-alpha.1",
