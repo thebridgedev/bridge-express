@@ -4,6 +4,14 @@ The 1.0 line (on `@nebulr-group/bridge-auth-core` 1.0). The 0.x line stays on `m
 
 ## [Unreleased]
 
+## [1.0.0-alpha.2] - 2026-12-21
+
+**Caught up with:** `@nebulr-group/bridge-nestjs` **1.0.0-alpha.14**, on `@nebulr-group/bridge-auth-core` **1.0.0-alpha.39** (was 1.0.0-alpha.36; the exact version this package depends on) (TBP-1360). bridge-nestjs's credential rows are unchanged since alpha.12; all 31 answer as before. auth-core's other changes since alpha.36 (the server sign-in session, alpha.37; `signInMismatch` for front ends, alpha.38; the session's clear answer when Bridge refuses a sign-in, alpha.39) are not used here: `bridgeMiddleware` answers no session routes.
+
+### Added
+
+- **The Actor carries the person's email (from auth-core 1.0.0-alpha.37), as in bridge-nestjs 1.0.0-alpha.14.** `bridge.actorOf(req)` and `bridge.require(req)` give `email`, read from the verified token: the person's email, or null when the token names none (an API key, a job). The `Actor` type this package re-exports from auth-core gains it as optional (`email?: string | null`), so an `Actor` built by hand (a test fake) needs none; read a missing one as null. The Actor still has no role, privileges or plan.
+
 ## [1.0.0-alpha.1] - 2026-12-11
 
 **Caught up with:** `@nebulr-group/bridge-nestjs` **1.0.0-alpha.13**, on `@nebulr-group/bridge-auth-core` **1.0.0-alpha.36** (the exact version this package depends on). bridge-nestjs's credential rows are unchanged since alpha.12.
