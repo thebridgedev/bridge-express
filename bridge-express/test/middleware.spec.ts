@@ -191,6 +191,15 @@ describe('with auth-core checking real tokens (a signed issuer in memory)', () =
     });
   });
 
+  it("gives the Actor the person's email from the verified token, null when it names none", async () => {
+    const { issuer, app } = await started();
+    app.get('/email', (req, res) => void res.json({ email: bridge?.actorOf(req)?.email }));
+    const withEmail = await issuer.personToken({ email: 'alice@acme.test' });
+    await eventually(async () => expect((await request(app).get('/email').set('authorization', `Bearer ${withEmail}`)).body).toEqual({ email: 'alice@acme.test' }));
+    const without = await issuer.personToken();
+    expect((await request(app).get('/email').set('authorization', `Bearer ${without}`)).body).toEqual({ email: null });
+  });
+
   it('refuses a token past its expiry and one from another issuer', async () => {
     const { issuer, app } = await started();
     const expired = await issuer.personToken({}, { expiresIn: Math.floor(Date.now() / 1000) - 60 });
@@ -227,7 +236,7 @@ describe('with auth-core checking real tokens (a signed issuer in memory)', () =
     const call = issuer.calls.find((each) => each.url.endsWith('/workspaces/ws-1'));
     expect(call?.headers['x-api-key']).toBe('the-app-key');
     expect(call?.headers['bridge-workspace']).toBe('ws-1');
-    expect(call?.headers['bridge-client']).toMatch(/^bridge-express\/\S+ auth-core\/1\.0\.0-alpha\.36$/);
+    expect(call?.headers['bridge-client']).toMatch(/^bridge-express\/\S+ auth-core\/1\.0\.0-alpha\.39$/);
   });
 });
 
