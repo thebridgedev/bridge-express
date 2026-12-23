@@ -4,6 +4,11 @@ The 1.0 line (on `@nebulr-group/bridge-auth-core` 1.0). The 0.x line stays on `m
 
 ## [Unreleased]
 
+### Changed
+
+- **Docs wording: your own server checks again (TBP-1367).** Where the docs say the signed-in person's role and privileges are never a security check on the page, they used to add "the server always checks again", which read as if Bridge's server did that check for your own endpoints. They now say: your server must check again (with a flag or the server Actor's privileges). Docs and doc comments only; no code change.
+- **Docs: choosing the app.** The quickstart says to choose the app after `bridge auth login`: `bridge app list` and `bridge app use <id>`, or `bridge app create --name` for a new one.
+
 ## [1.0.0-alpha.3] - 2026-12-23
 
 **Caught up with:** `@nebulr-group/bridge-nestjs` **1.0.0-alpha.15**, on `@nebulr-group/bridge-auth-core` **1.0.0-alpha.40** (was 1.0.0-alpha.39; the exact version this package depends on) (TBP-1367). bridge-nestjs's credential rows are unchanged; all 31 answer as before.
