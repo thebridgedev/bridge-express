@@ -17,7 +17,7 @@ BRIDGE_ISSUER=https://api.thebridge.dev/identity-access/apps/<your app id>
 BRIDGE_APP_KEY=<the app key>
 ```
 
-Create the app key with `npx @nebulr-group/bridge-cli key create`, or on the dashboard's Keys page. Keep it on the server.
+Create the app key with `npx @nebulr-group/bridge-cli key create` (after `npx @nebulr-group/bridge-cli auth login` and choosing the app (`npx @nebulr-group/bridge-cli app list`, then `npx @nebulr-group/bridge-cli app use <id>` for one you have, or `npx @nebulr-group/bridge-cli app create --name "<name>"` for a new one, which it chooses)), or on the dashboard's Keys page. Keep it on the server.
 
 Express does not read a `.env` file by itself. Start the server with `node --env-file=.env server.js`, or load the file before `createBridgeServer()` runs. Without the key the server refuses to start, with a message that starts `[bridge] createBridgeServer has no app key`: Bridge serves the app's revocation list to the app's own key only, so a server without it could check no token.
 
