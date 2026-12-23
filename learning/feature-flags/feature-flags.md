@@ -36,7 +36,7 @@ await bridge.enabled(req, 'new-export');           // the same, one flag
 `forRequest` reads once per request where the middleware ran; a second read uses the first answer. On a public route with nobody signed in it gives what Bridge shows any visitor.
 
 ```ts
-await bridge.flags.forVisitor();             // public flags only, asked with no credential
+await bridge.flags.forVisitor();             // only flags with no rule, asked with no credential
 await bridge.flags.forWorkspace('ws_123');   // one workspace, for a job with no request
 ```
 
