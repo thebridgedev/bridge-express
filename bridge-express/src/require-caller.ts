@@ -82,7 +82,7 @@ export async function requireCaller(
   let flags: Promise<FlagSet> | null = null;
   const readFlags = (): Promise<FlagSet> => {
     // Flags are read for the caller that checked out, a person or a key, never with a credential that failed its
-    // check. With no caller Bridge answers as it does for any visitor: public flags only, with no credential sent.
+    // check. With no caller Bridge answers as it does for any visitor: only flags with no rule, with no credential sent.
     flags ??=
       actor === null
         ? server.flags.forVisitor()

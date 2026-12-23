@@ -74,7 +74,7 @@ app.get('/billing', async (req, res, next) => {
 
 ```ts
 const flags = await bridge.flags.forRequest(req);       // the caller's results, read once per request
-const visitor = await bridge.flags.forVisitor();        // public flags, nobody signed in
+const visitor = await bridge.flags.forVisitor();        // nobody signed in: only flags with no rule
 const workspace = await bridge.flags.forWorkspace(id);  // a job with no request; needs the app key
 ```
 
