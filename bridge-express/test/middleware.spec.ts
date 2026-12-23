@@ -200,6 +200,15 @@ describe('with auth-core checking real tokens (a signed issuer in memory)', () =
     expect((await request(app).get('/email').set('authorization', `Bearer ${without}`)).body).toEqual({ email: null });
   });
 
+  it("gives the Actor the person's role and privileges from the verified token, null and empty when it names none", async () => {
+    const { issuer, app } = await started();
+    app.get('/role', (req, res) => void res.json({ role: bridge?.actorOf(req)?.role, privileges: bridge?.actorOf(req)?.privileges }));
+    const withRole = await issuer.personToken({ role: 'ADMIN', privileges: ['users:write'] });
+    await eventually(async () => expect((await request(app).get('/role').set('authorization', `Bearer ${withRole}`)).body).toEqual({ role: 'ADMIN', privileges: ['users:write'] }));
+    const without = await issuer.personToken();
+    expect((await request(app).get('/role').set('authorization', `Bearer ${without}`)).body).toEqual({ role: null, privileges: [] });
+  });
+
   it('refuses a token past its expiry and one from another issuer', async () => {
     const { issuer, app } = await started();
     const expired = await issuer.personToken({}, { expiresIn: Math.floor(Date.now() / 1000) - 60 });
@@ -236,7 +245,7 @@ describe('with auth-core checking real tokens (a signed issuer in memory)', () =
     const call = issuer.calls.find((each) => each.url.endsWith('/workspaces/ws-1'));
     expect(call?.headers['x-api-key']).toBe('the-app-key');
     expect(call?.headers['bridge-workspace']).toBe('ws-1');
-    expect(call?.headers['bridge-client']).toMatch(/^bridge-express\/\S+ auth-core\/1\.0\.0-alpha\.39$/);
+    expect(call?.headers['bridge-client']).toMatch(/^bridge-express\/\S+ auth-core\/1\.0\.0-alpha\.40$/);
   });
 });
 

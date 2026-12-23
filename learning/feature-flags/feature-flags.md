@@ -1,6 +1,6 @@
 # Feature flags
 
-Every gate is a flag. Create the flag in Bridge, give it a rule (a privilege, a plan feature, a rollout), and gate the route on it. The code never reads a role or the plan.
+Every gate is a flag. Create the flag in Bridge, give it a rule (a privilege, a plan feature, a rollout), and gate the route on it. The code never reads the plan. The caller's `role` and `privileges` are also on the Actor, for display and your own choices; the flag stays the gate, and the owner can change its rule without a code change.
 
 ## Gate a route
 
