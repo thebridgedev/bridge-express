@@ -47,6 +47,8 @@ app.use(bridgeErrorHandler());         // answers what bridge.require throws
 app.listen(3000);
 ```
 
+`bridge.actorOf(req)` is `{ kind, id, personId, workspaceId, sessionId, appId, standing, email, role, privileges }`. The caller carries `role` and `privileges` too, from the verified credential: a person's from their token, a job's privileges from its token, a key's as Bridge answered when it checked the key; a job and a key have no role (null). They are for display and your own choices: every gate is best made a feature flag, whose rule says why (a privilege, a plan feature or a rollout) and which the owner can change in the dashboard without a code change. They change at the next token renewal (minutes), not at once.
+
 A credential is a person's token (`Authorization: Bearer <token>`) or a key (`x-api-key`: the app key, or a workspace key that names its workspace in `Bridge-Workspace`). A key passes only a route a flag gates (a rule's `featureFlag`) or a public one; put a key's gate in `rules`. While Bridge cannot be checked, the answer is 503, never yes.
 
 ## Rules
@@ -76,7 +78,7 @@ const visitor = await bridge.flags.forVisitor();        // public flags, nobody 
 const workspace = await bridge.flags.forWorkspace(id);  // a job with no request; needs the app key
 ```
 
-`requireFlag(key)` (or `{ any: [...] }`, `{ all: [...] }`) gates one route: `402 FEATURE_NOT_IN_PLAN` when the plan keeps the flag off, `403 FEATURE_OFF` otherwise. Every gate is a flag: app code never reads a role or the plan.
+`requireFlag(key)` (or `{ any: [...] }`, `{ all: [...] }`) gates one route: `402 FEATURE_NOT_IN_PLAN` when the plan keeps the flag off, `403 FEATURE_OFF` otherwise. Every gate is best made a feature flag: the owner can change its rule in the dashboard without a code change. App code never reads the plan; the Actor's `role` and `privileges` are for display and your own choices.
 
 ## Plan limits and usage
 
