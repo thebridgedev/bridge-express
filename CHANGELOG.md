@@ -4,6 +4,10 @@ The 1.0 line (on `@nebulr-group/bridge-auth-core` 1.0). The 0.x line stays on `m
 
 ## [Unreleased]
 
+### Changed
+
+- Docs only: a flag's rule now reads "can be changed in the dashboard without a code change" everywhere (it said "the owner can change"). No code change.
+
 ## [1.0.0-alpha.4] - 2026-12-23
 
 **Caught up with:** `@nebulr-group/bridge-nestjs` **1.0.0-alpha.16** (docs only), on `@nebulr-group/bridge-auth-core` **1.0.0-alpha.40** (unchanged).
